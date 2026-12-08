@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Expirări</string>
+
+    <!-- Tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_categories">Categories</string>
+    <string name="tab_history">History</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Categories -->
+    <string name="filter_all">All</string>
+    <string name="cat_auto">Car</string>
+    <string name="cat_acte">IDs</string>
+    <string name="cat_carduri">Cards</string>
+    <string name="cat_altele">Other</string>
+    <string name="cat_summary">%1$d documents • %2$d urgent • %3$d soon</string>
+
+    <!-- Status -->
+    <string name="status_expired">Expired</string>
+    <string name="status_urgent">Urgent</string>
+    <string name="status_soon">Soon</string>
+    <string name="status_safe">Safe</string>
+    <string name="expires_on">Expires on %1$s</string>
+    <string name="expires_today">Expires today</string>
+    <string name="expired_since">Expired %1$s ago</string>
+
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="years">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+
+    <!-- Home -->
+    <string name="summary_urgent">%1$d need attention • %2$d total</string>
+    <string name="summary_ok">All good • %1$d documents</string>
+    <string name="search">Search</string>
+    <string name="search_hint">Search by name, plate, bank…</string>
+    <string name="scan">Scan document</string>
+    <string name="add">Add document</string>
+    <string name="empty_title">No documents yet</string>
+    <string name="empty_text">Tap + to add your first document, or the camera button to scan its expiry date.</string>
+    <string name="empty_filter_title">Nothing found</string>
+    <string name="empty_filter_text">Try another filter or search term.</string>
+    <string name="renewed">Renewed</string>
+
+    <!-- Renew sheet -->
+    <string name="renew_title">Mark as renewed</string>
+    <string name="renew_base">New term starts from %1$s</string>
+    <string name="renew_note">The old entry moves to History and alerts are rescheduled for the new date.</string>
+    <string name="pick_date">Pick date from calendar</string>
+    <string name="plus_6_months">+6 months</string>
+    <string name="plus_1_year">+1 year</string>
+    <string name="plus_2_years">+2 years</string>
+    <string name="plus_4_years">+4 years</string>
+    <string name="plus_5_years">+5 years</string>
+    <string name="plus_10_years">+10 years</string>
+
+    <!-- Edit -->
+    <string name="new_document">New document</string>
+    <string name="edit_document">Edit document</string>
+    <string name="back">Back</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="templates">Quick templates</string>
+    <string name="details">Details</string>
+    <string name="field_title">Name</string>
+    <string name="category">Category</string>
+    <string name="hint_plate">Licence plate (e.g. B 123 ABC)</string>
+    <string name="hint_holder">Holder / series (optional)</string>
+    <string name="hint_card">Bank • last 4 digits (e.g. BT •••• 4821)</string>
+    <string name="hint_details">Details (optional)</string>
+    <string name="dates">Dates</string>
+    <string name="field_issue">Issue date</string>
+    <string name="field_expiry">Expiry date</string>
+    <string name="optional">optional</string>
+    <string name="choose">choose</string>
+    <string name="quick_duration">Quick validity from %1$s:</string>
+    <string name="alerts">Alerts</string>
+    <string name="lead_weeks">First alert %1$d weeks before expiry</string>
+    <string name="repeat_every">Then repeat every</string>
+    <string name="notify_time">Notification time</string>
+    <string name="next_alert">Next alert: %1$s</string>
+    <string name="no_next_alert">No upcoming alert</string>
+    <string name="alerts_explained">Alerts repeat until you tap “Renewed”. Extra alerts 3 days before and on the expiry day.</string>
+    <string name="notes">Notes</string>
+    <string name="field_notes">Notes (optional)</string>
+    <string name="err_title">Enter a name for the document.</string>
+    <string name="err_expiry">Choose the expiry date.</string>
+    <string name="delete_confirm_title">Delete?</string>
+    <string name="delete_confirm_text">“%1$s” and its alerts will be deleted.</string>
+
+    <!-- Templates -->
+    <string name="tpl_rca">Car insurance (RCA)</string>
+    <string name="tpl_itp">Roadworthiness test (ITP)</string>
+    <string name="tpl_rovinieta">Road vignette</string>
+    <string name="tpl_casco">CASCO insurance</string>
+    <string name="tpl_trusa">First-aid kit / Extinguisher</string>
+    <string name="tpl_ci">ID card</string>
+    <string name="tpl_permis">Driving licence</string>
+    <string name="tpl_pasaport">Passport</string>
+    <string name="tpl_card">Bank card</string>
+
+    <!-- History -->
+    <string name="history_subtitle">Previous terms of renewed documents</string>
+    <string name="history_empty_title">History is empty</string>
+    <string name="history_empty_text">When you mark a document as renewed, the old term appears here.</string>
+    <string name="history_old_expiry">Expired on %1$s</string>
+    <string name="history_renewed_at">Renewed on %1$s</string>
+    <string name="delete_history_text">Delete this history entry for “%1$s”?</string>
+
+    <!-- Settings -->
+    <string name="language">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_ro">Română</string>
+    <string name="lang_en">English</string>
+    <string name="security">Security</string>
+    <string name="biometric_lock">Fingerprint / PIN lock</string>
+    <string name="biometric_lock_desc">Ask for fingerprint or screen lock when opening the app</string>
+    <string name="biometric_unavailable">No fingerprint or screen lock is set up on this phone.</string>
+    <string name="lock_title">Unlock</string>
+    <string name="lock_subtitle">Confirm it is you to see your documents</string>
+    <string name="unlock">Unlock</string>
+    <string name="notifications">Notifications</string>
+    <string name="perm_notifications">Notifications allowed</string>
+    <string name="perm_exact_alarms">Exact alarms</string>
+    <string name="perm_battery">Unrestricted battery</string>
+    <string name="status_ok">OK</string>
+    <string name="status_fix">Tap to fix, otherwise alerts may be delayed</string>
+    <string name="default_time">Default notification time</string>
+    <string name="default_lead">Default first alert: %1$d weeks before</string>
+    <string name="test_notification">Send test notification</string>
+    <string name="test_notification_desc">Check that alerts reach your lock screen</string>
+    <string name="backup">Backup</string>
+    <string name="export_json">Export to JSON</string>
+    <string name="export_json_desc">Save all documents to a file (no cloud)</string>
+    <string name="import_json">Import from JSON</string>
+    <string name="import_json_desc">Restore documents from a backup file</string>
+    <string name="import_confirm">Importing replaces all current documents with the ones in the file. Continue?</string>
+    <string name="continue_label">Continue</string>
+    <string name="export_ok">Exported %1$d documents</string>
+    <string name="export_fail">Export failed: %1$s</string>
+    <string name="import_ok">Imported %1$d documents</string>
+    <string name="import_fail">Import failed: %1$s</string>
+    <string name="about">About</string>
+    <string name="about_text">Version %1$s • 100%% offline, your data stays on the phone</string>
+
+    <!-- Scan -->
+    <string name="scan_hint">Place the expiry date inside the frame, then take the photo</string>
+    <string name="camera_permission_needed">Camera access is needed to scan documents.</string>
+    <string name="grant_permission">Allow camera</string>
+    <string name="enter_manually">Enter manually</string>
+    <string name="scan_found_title">Dates found</string>
+    <string name="scan_found_text">The latest date is selected as expiry date:</string>
+    <string name="scan_none_title">No date found</string>
+    <string name="scan_none_text">Try again with better light, closer to the date.</string>
+    <string name="use_date">Use date</string>
+    <string name="retry">Retry</string>
+    <string name="scan_error">Could not read the image. Try again.</string>
+
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Notifications -->
+    <string name="channel_name">Expiry alerts</string>
+    <string name="channel_desc">Recurring reminders before documents expire</string>
+    <plurals name="notif_title_days">
+        <item quantity="one">%1$s expires in %2$d day</item>
+        <item quantity="other">%1$s expires in %2$d days</item>
+    </plurals>
+    <string name="notif_title_today">%1$s expires TODAY</string>
+    <string name="notif_title_expired">%1$s has EXPIRED</string>
+    <string name="notif_text_expires">Expiry date: %1$s</string>
+    <string name="notif_text_hint">Tap “Renewed” once you have renewed it to stop the reminders.</string>
+</resources>

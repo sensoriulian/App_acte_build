@@ -1,0 +1,110 @@
+package ro.sensoriulian.expirari.ui
+
+import android.content.res.Resources
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBox
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.CreditCard
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Flight
+import androidx.compose.material.icons.filled.LocalHospital
+import androidx.compose.material.icons.filled.PermIdentity
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Toll
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import ro.sensoriulian.expirari.R
+import ro.sensoriulian.expirari.data.DocumentCategory
+import ro.sensoriulian.expirari.data.DocumentEntity
+import ro.sensoriulian.expirari.ui.theme.AppColors
+import ro.sensoriulian.expirari.util.Dates
+import java.time.Period
+
+enum class Urgency(val color: Color, val labelRes: Int) {
+    EXPIRED(AppColors.Red, R.string.status_expired),
+    URGENT(AppColors.Red, R.string.status_urgent),
+    SOON(AppColors.Amber, R.string.status_soon),
+    SAFE(AppColors.Green, R.string.status_safe)
+}
+
+fun urgencyOf(days: Long): Urgency = when {
+    days < 0 -> Urgency.EXPIRED
+    days <= 14 -> Urgency.URGENT
+    days <= 45 -> Urgency.SOON
+    else -> Urgency.SAFE
+}
+
+fun DocumentEntity.daysLeft(): Long = Dates.daysUntil(expiryDateMillis)
+
+/** Fracțiunea rămasă din valabilitate (1 = nou, 0 = expirat). */
+fun DocumentEntity.remainingFraction(): Float {
+    val now = System.currentTimeMillis()
+    val issue = issueDateMillis
+    val total = if (issue != null && expiryDateMillis > issue) {
+        (expiryDateMillis - issue).toFloat()
+    } else {
+        365f * 24 * 3600 * 1000
+    }
+    return ((expiryDateMillis - now) / total).coerceIn(0f, 1f)
+}
+
+private fun q(res: Resources, id: Int, n: Int): String = res.getQuantityString(id, n, n)
+
+/** Urgent → zile, Atenție → săptămâni + zile, Normal → luni / ani. */
+fun remainingLabel(res: Resources, doc: DocumentEntity): String {
+    val days = doc.daysLeft()
+    return when {
+        days < 0 -> res.getString(R.string.expired_since, q(res, R.plurals.days, (-days).toInt()))
+        days == 0L -> res.getString(R.string.expires_today)
+        days <= 14 -> q(res, R.plurals.days, days.toInt())
+        days <= 45 -> {
+            val w = (days / 7).toInt()
+            val d = (days % 7).toInt()
+            if (d == 0) q(res, R.plurals.weeks, w) else q(res, R.plurals.weeks, w) + " " + q(res, R.plurals.days, d)
+        }
+        else -> {
+            val p = Period.between(Dates.today(), Dates.toLocalDate(doc.expiryDateMillis))
+            val y = p.years
+            val m = p.months
+            when {
+                y > 0 && m > 0 -> q(res, R.plurals.years, y) + " " + q(res, R.plurals.months, m)
+                y > 0 -> q(res, R.plurals.years, y)
+                else -> q(res, R.plurals.months, m.coerceAtLeast(1))
+            }
+        }
+    }
+}
+
+fun categoryLabel(c: DocumentCategory): Int = when (c) {
+    DocumentCategory.AUTO -> R.string.cat_auto
+    DocumentCategory.ACTE -> R.string.cat_acte
+    DocumentCategory.CARDURI -> R.string.cat_carduri
+    DocumentCategory.ALTELE -> R.string.cat_altele
+}
+
+fun categoryIcon(c: DocumentCategory): ImageVector = when (c) {
+    DocumentCategory.AUTO -> Icons.Filled.DirectionsCar
+    DocumentCategory.ACTE -> Icons.Filled.AccountBox
+    DocumentCategory.CARDURI -> Icons.Filled.CreditCard
+    DocumentCategory.ALTELE -> Icons.Filled.Description
+}
+
+fun docIcon(templateKey: String, category: DocumentCategory): ImageVector = when (templateKey) {
+    "rca", "casco" -> Icons.Filled.Security
+    "itp" -> Icons.Filled.Build
+    "rovinieta" -> Icons.Filled.Toll
+    "trusa" -> Icons.Filled.LocalHospital
+    "ci" -> Icons.Filled.AccountBox
+    "permis" -> Icons.Filled.PermIdentity
+    "pasaport" -> Icons.Filled.Flight
+    "card" -> Icons.Filled.CreditCard
+    else -> categoryIcon(category)
+}
+
+fun subtitleHint(c: DocumentCategory): Int = when (c) {
+    DocumentCategory.AUTO -> R.string.hint_plate
+    DocumentCategory.ACTE -> R.string.hint_holder
+    DocumentCategory.CARDURI -> R.string.hint_card
+    DocumentCategory.ALTELE -> R.string.hint_details
+}

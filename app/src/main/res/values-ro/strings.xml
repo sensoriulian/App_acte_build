@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Expirări</string>
+
+    <!-- Tab-uri -->
+    <string name="tab_home">Acasă</string>
+    <string name="tab_categories">Categorii</string>
+    <string name="tab_history">Istoric</string>
+    <string name="tab_settings">Setări</string>
+
+    <!-- Categorii -->
+    <string name="filter_all">Toate</string>
+    <string name="cat_auto">Auto</string>
+    <string name="cat_acte">Acte</string>
+    <string name="cat_carduri">Carduri</string>
+    <string name="cat_altele">Altele</string>
+    <string name="cat_summary">%1$d documente • %2$d urgente • %3$d în curând</string>
+
+    <!-- Status -->
+    <string name="status_expired">Expirat</string>
+    <string name="status_urgent">Urgent</string>
+    <string name="status_soon">În curând</string>
+    <string name="status_safe">Sigur</string>
+    <string name="expires_on">Expiră pe %1$s</string>
+    <string name="expires_today">Expiră azi</string>
+    <string name="expired_since">Expirat de %1$s</string>
+
+    <plurals name="days">
+        <item quantity="one">%d zi</item>
+        <item quantity="few">%d zile</item>
+        <item quantity="other">%d de zile</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d săptămână</item>
+        <item quantity="few">%d săptămâni</item>
+        <item quantity="other">%d de săptămâni</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d lună</item>
+        <item quantity="few">%d luni</item>
+        <item quantity="other">%d de luni</item>
+    </plurals>
+    <plurals name="years">
+        <item quantity="one">%d an</item>
+        <item quantity="few">%d ani</item>
+        <item quantity="other">%d de ani</item>
+    </plurals>
+
+    <!-- Acasă -->
+    <string name="summary_urgent">%1$d necesită atenție • %2$d în total</string>
+    <string name="summary_ok">Totul e în regulă • %1$d documente</string>
+    <string name="search">Caută</string>
+    <string name="search_hint">Caută după nume, număr, bancă…</string>
+    <string name="scan">Scanează document</string>
+    <string name="add">Adaugă document</string>
+    <string name="empty_title">Niciun document încă</string>
+    <string name="empty_text">Apasă + ca să adaugi primul document sau butonul cu camera ca să-i scanezi data de expirare.</string>
+    <string name="empty_filter_title">Nu am găsit nimic</string>
+    <string name="empty_filter_text">Încearcă alt filtru sau alt termen de căutare.</string>
+    <string name="renewed">Reînnoit</string>
+
+    <!-- Reînnoire -->
+    <string name="renew_title">Marchează ca reînnoit</string>
+    <string name="renew_base">Noul termen curge de la %1$s</string>
+    <string name="renew_note">Înregistrarea veche trece în Istoric, iar alertele se reprogramează pentru noua dată.</string>
+    <string name="pick_date">Alege data din calendar</string>
+    <string name="plus_6_months">+6 luni</string>
+    <string name="plus_1_year">+1 an</string>
+    <string name="plus_2_years">+2 ani</string>
+    <string name="plus_4_years">+4 ani</string>
+    <string name="plus_5_years">+5 ani</string>
+    <string name="plus_10_years">+10 ani</string>
+
+    <!-- Editare -->
+    <string name="new_document">Document nou</string>
+    <string name="edit_document">Editează documentul</string>
+    <string name="back">Înapoi</string>
+    <string name="delete">Șterge</string>
+    <string name="save">Salvează</string>
+    <string name="templates">Șabloane rapide</string>
+    <string name="details">Detalii</string>
+    <string name="field_title">Nume</string>
+    <string name="category">Categorie</string>
+    <string name="hint_plate">Număr înmatriculare (ex. B 123 ABC)</string>
+    <string name="hint_holder">Titular / serie (opțional)</string>
+    <string name="hint_card">Banca • ultimele 4 cifre (ex. BT •••• 4821)</string>
+    <string name="hint_details">Detalii (opțional)</string>
+    <string name="dates">Date</string>
+    <string name="field_issue">Data emiterii</string>
+    <string name="field_expiry">Data expirării</string>
+    <string name="optional">opțional</string>
+    <string name="choose">alege</string>
+    <string name="quick_duration">Valabilitate rapidă de la %1$s:</string>
+    <string name="alerts">Alerte</string>
+    <string name="lead_weeks">Prima alertă cu %1$d săpt. înainte de expirare</string>
+    <string name="repeat_every">Apoi repetă la fiecare</string>
+    <string name="notify_time">Ora notificării</string>
+    <string name="next_alert">Următoarea alertă: %1$s</string>
+    <string name="no_next_alert">Nicio alertă programată</string>
+    <string name="alerts_explained">Alertele se repetă până apeși „Reînnoit”. Alerte suplimentare cu 3 zile înainte și în ziua expirării.</string>
+    <string name="notes">Note</string>
+    <string name="field_notes">Note (opțional)</string>
+    <string name="err_title">Introdu un nume pentru document.</string>
+    <string name="err_expiry">Alege data expirării.</string>
+    <string name="delete_confirm_title">Ștergi?</string>
+    <string name="delete_confirm_text">„%1$s” și alertele lui vor fi șterse.</string>
+
+    <!-- Șabloane -->
+    <string name="tpl_rca">RCA Auto</string>
+    <string name="tpl_itp">ITP Auto</string>
+    <string name="tpl_rovinieta">Rovinietă</string>
+    <string name="tpl_casco">CASCO</string>
+    <string name="tpl_trusa">Trusă medicală / Extinctor</string>
+    <string name="tpl_ci">Carte de identitate</string>
+    <string name="tpl_permis">Permis de conducere</string>
+    <string name="tpl_pasaport">Pașaport</string>
+    <string name="tpl_card">Card bancar</string>
+
+    <!-- Istoric -->
+    <string name="history_subtitle">Termenele anterioare ale documentelor reînnoite</string>
+    <string name="history_empty_title">Istoricul e gol</string>
+    <string name="history_empty_text">Când marchezi un document ca reînnoit, termenul vechi apare aici.</string>
+    <string name="history_old_expiry">Expira pe %1$s</string>
+    <string name="history_renewed_at">Reînnoit pe %1$s</string>
+    <string name="delete_history_text">Ștergi această intrare din istoric pentru „%1$s”?</string>
+
+    <!-- Setări -->
+    <string name="language">Limbă</string>
+    <string name="lang_system">Sistem</string>
+    <string name="lang_ro">Română</string>
+    <string name="lang_en">English</string>
+    <string name="security">Securitate</string>
+    <string name="biometric_lock">Blocare cu amprentă / PIN</string>
+    <string name="biometric_lock_desc">Cere amprenta sau blocarea ecranului la deschiderea aplicației</string>
+    <string name="biometric_unavailable">Telefonul nu are amprentă sau blocare de ecran configurată.</string>
+    <string name="lock_title">Deblochează</string>
+    <string name="lock_subtitle">Confirmă că ești tu ca să vezi documentele</string>
+    <string name="unlock">Deblochează</string>
+    <string name="notifications">Notificări</string>
+    <string name="perm_notifications">Notificări permise</string>
+    <string name="perm_exact_alarms">Alarme exacte</string>
+    <string name="perm_battery">Baterie nerestricționată</string>
+    <string name="status_ok">OK</string>
+    <string name="status_fix">Apasă pentru a rezolva, altfel alertele pot întârzia</string>
+    <string name="default_time">Ora implicită a notificărilor</string>
+    <string name="default_lead">Prima alertă implicită: cu %1$d săpt. înainte</string>
+    <string name="test_notification">Trimite notificare de test</string>
+    <string name="test_notification_desc">Verifică dacă alertele ajung pe ecranul blocat</string>
+    <string name="backup">Backup</string>
+    <string name="export_json">Export în JSON</string>
+    <string name="export_json_desc">Salvează toate documentele într-un fișier (fără cloud)</string>
+    <string name="import_json">Import din JSON</string>
+    <string name="import_json_desc">Restaurează documentele dintr-un fișier de backup</string>
+    <string name="import_confirm">Importul înlocuiește toate documentele actuale cu cele din fișier. Continui?</string>
+    <string name="continue_label">Continuă</string>
+    <string name="export_ok">Am exportat %1$d documente</string>
+    <string name="export_fail">Exportul a eșuat: %1$s</string>
+    <string name="import_ok">Am importat %1$d documente</string>
+    <string name="import_fail">Importul a eșuat: %1$s</string>
+    <string name="about">Despre</string>
+    <string name="about_text">Versiunea %1$s • 100%% offline, datele rămân în telefon</string>
+
+    <!-- Scanare -->
+    <string name="scan_hint">Încadrează data expirării în chenar, apoi fă poza</string>
+    <string name="camera_permission_needed">Am nevoie de acces la cameră ca să scanez documentele.</string>
+    <string name="grant_permission">Permite camera</string>
+    <string name="enter_manually">Introdu manual</string>
+    <string name="scan_found_title">Date găsite</string>
+    <string name="scan_found_text">Cea mai îndepărtată dată e selectată ca dată de expirare:</string>
+    <string name="scan_none_title">Nicio dată găsită</string>
+    <string name="scan_none_text">Încearcă din nou cu lumină mai bună, mai aproape de dată.</string>
+    <string name="use_date">Folosește data</string>
+    <string name="retry">Încearcă din nou</string>
+    <string name="scan_error">Nu am putut citi imaginea. Încearcă din nou.</string>
+
+    <!-- Comune -->
+    <string name="ok">OK</string>
+    <string name="cancel">Anulează</string>
+
+    <!-- Notificări -->
+    <string name="channel_name">Alerte expirare</string>
+    <string name="channel_desc">Mementouri recurente înainte de expirarea documentelor</string>
+    <plurals name="notif_title_days">
+        <item quantity="one">%1$s expiră într-o zi</item>
+        <item quantity="few">%1$s expiră în %2$d zile</item>
+        <item quantity="other">%1$s expiră în %2$d de zile</item>
+    </plurals>
+    <string name="notif_title_today">%1$s expiră AZI</string>
+    <string name="notif_title_expired">%1$s a EXPIRAT</string>
+    <string name="notif_text_expires">Data expirării: %1$s</string>
+    <string name="notif_text_hint">Apasă „Reînnoit” după ce l-ai reînnoit ca să oprești mementourile.</string>
+</resources>

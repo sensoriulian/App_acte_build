@@ -18,7 +18,10 @@ class AlarmReceiver : BroadcastReceiver() {
             try {
                 val dao = AppDatabase.get(appContext).documentDao()
                 val doc = dao.getById(id)
-                if (doc != null && !doc.isArchived) {
+                if (intent.action == AlertScheduler.ACTION_SNOOZE) {
+                    NotificationHelper.cancel(appContext, id)
+                    if (doc != null && !doc.isArchived) AlertScheduler.snooze(appContext, doc)
+                } else if (doc != null && !doc.isArchived) {
                     NotificationHelper.show(appContext, doc)
                     val now = System.currentTimeMillis()
                     dao.setLastNotified(id, now)

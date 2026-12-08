@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
 
-enum class DocumentCategory { AUTO, ACTE, CARDURI, ALTELE }
+enum class DocumentCategory { AUTO, ACTE, CARDURI, CASA, ALTELE }
 
 @Entity(tableName = "documents")
 data class DocumentEntity(
@@ -23,7 +23,11 @@ data class DocumentEntity(
     val renewedAtMillis: Long? = null,
     val lastNotifiedMillis: Long? = null,
     val notes: String = "",
-    val createdAtMillis: Long = System.currentTimeMillis()
+    val createdAtMillis: Long = System.currentTimeMillis(),
+    val owner: String = "",               // persoană / vehicul (ex. "Andrei", "Logan")
+    val cost: Double? = null,             // cost plătit pentru acest termen (lei)
+    val photoFront: String? = null,       // fișier în filesDir/photos
+    val photoBack: String? = null
 )
 
 class Converters {

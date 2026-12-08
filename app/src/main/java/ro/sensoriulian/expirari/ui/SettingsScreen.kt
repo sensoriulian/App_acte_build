@@ -33,6 +33,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FileDownload
@@ -73,6 +76,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import ro.sensoriulian.expirari.BuildConfig
 import ro.sensoriulian.expirari.R
 import ro.sensoriulian.expirari.alerts.AlertWorker
+import ro.sensoriulian.expirari.alerts.BackupWorker
+import ro.sensoriulian.expirari.data.BackupManager
 import ro.sensoriulian.expirari.alerts.NotificationHelper
 import ro.sensoriulian.expirari.data.Prefs
 import ro.sensoriulian.expirari.ui.theme.AppColors
@@ -94,27 +99,41 @@ fun SettingsScreen(vm: MainViewModel) {
     var lead by remember { mutableIntStateOf(Prefs.defaultLead(ctx)) }
     var showTime by remember { mutableStateOf(false) }
     var confirmImport by remember { mutableStateOf(false) }
+    var autoUri by remember { mutableStateOf(Prefs.autoBackupUri(ctx)) }
+    var lastBackup by remember { mutableStateOf(if (Prefs.neverBackedUp(ctx)) null else Prefs.lastBackup(ctx)) }
 
-    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+    fun toastResult(r: Result<Int>, ok: Int, fail: Int) {
+        val msg = r.fold({ ctx.getString(ok, it) }, { ctx.getString(fail, it.message ?: "") })
+        Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+        if (r.isSuccess) lastBackup = if (Prefs.neverBackedUp(ctx)) null else Prefs.lastBackup(ctx)
+    }
+
+    val treeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
-            vm.exportTo(uri) { r ->
-                val msg = r.fold(
-                    { ctx.getString(R.string.export_ok, it) },
-                    { ctx.getString(R.string.export_fail, it.message ?: "") }
+            runCatching {
+                ctx.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 )
-                Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
             }
+            Prefs.setAutoBackupUri(ctx, uri.toString())
+            autoUri = uri.toString()
+            BackupWorker.schedule(ctx)
+            vm.backupNow { toastResult(it, R.string.backup_ok, R.string.export_fail) }
+        }
+    }
+    val icsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")) { uri ->
+        if (uri != null) vm.exportCalendar(uri) { toastResult(it, R.string.ics_ok, R.string.export_fail) }
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) {
+            vm.exportTo(uri) { toastResult(it, R.string.export_ok, R.string.export_fail) }
         }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            vm.importFrom(uri) { r ->
-                val msg = r.fold(
-                    { ctx.getString(R.string.import_ok, it) },
-                    { ctx.getString(R.string.import_fail, it.message ?: "") }
-                )
-                Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
-            }
+            vm.importFrom(uri) { toastResult(it, R.string.import_ok, R.string.import_fail) }
         }
     }
 
@@ -246,13 +265,67 @@ fun SettingsScreen(vm: MainViewModel) {
             icon = Icons.Filled.FileUpload,
             title = stringResource(R.string.export_json),
             subtitle = stringResource(R.string.export_json_desc),
-            onClick = { exportLauncher.launch("expirari_backup_${LocalDate.now()}.json") }
+            onClick = { exportLauncher.launch("expirari_backup_${LocalDate.now()}.zip") }
         )
         SettingRow(
             icon = Icons.Filled.FileDownload,
             title = stringResource(R.string.import_json),
             subtitle = stringResource(R.string.import_json_desc),
             onClick = { confirmImport = true }
+        )
+        val folder = autoUri?.let { BackupManager.folderName(ctx) ?: "?" }
+        val autoTrailing: (@Composable () -> Unit)? = if (folder == null) null else {
+            {
+                Switch(
+                    checked = true,
+                    onCheckedChange = {
+                        autoUri?.let { u ->
+                            runCatching {
+                                ctx.contentResolver.releasePersistableUriPermission(
+                                    Uri.parse(u),
+                                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                                )
+                            }
+                        }
+                        Prefs.setAutoBackupUri(ctx, null)
+                        BackupWorker.cancel(ctx)
+                        autoUri = null
+                    },
+                    colors = SwitchDefaults.colors(checkedTrackColor = AppColors.Cyan, checkedThumbColor = AppColors.OnCyan)
+                )
+            }
+        }
+        SettingRow(
+            icon = Icons.Filled.Backup,
+            title = if (folder == null) stringResource(R.string.auto_backup) else stringResource(R.string.auto_backup_on, folder),
+            subtitle = if (folder == null) stringResource(R.string.auto_backup_desc)
+            else stringResource(R.string.auto_backup_weekly),
+            onClick = { treeLauncher.launch(null) },
+            trailing = autoTrailing
+        )
+        if (folder != null) {
+            SettingRow(
+                icon = Icons.Filled.Sync,
+                title = stringResource(R.string.backup_now),
+                subtitle = lastBackup?.let { stringResource(R.string.last_backup, Dates.formatDateTime(it)) }
+                    ?: stringResource(R.string.last_backup_never),
+                onClick = { vm.backupNow { toastResult(it, R.string.backup_ok, R.string.export_fail) } }
+            )
+        } else {
+            Text(
+                lastBackup?.let { stringResource(R.string.last_backup, Dates.formatDateTime(it)) }
+                    ?: stringResource(R.string.last_backup_never),
+                style = MaterialTheme.typography.bodySmall,
+                color = AppColors.TextDim
+            )
+        }
+
+        SectionTitle(stringResource(R.string.calendar))
+        SettingRow(
+            icon = Icons.Filled.Event,
+            title = stringResource(R.string.ics_export),
+            subtitle = stringResource(R.string.ics_export_desc),
+            onClick = { icsLauncher.launch("expirari_${LocalDate.now()}.ics") }
         )
 
         SectionTitle(stringResource(R.string.about))
@@ -285,7 +358,7 @@ fun SettingsScreen(vm: MainViewModel) {
             confirmButton = {
                 TextButton(onClick = {
                     confirmImport = false
-                    importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*"))
+                    importLauncher.launch(arrayOf("application/zip", "application/json", "text/plain", "application/octet-stream", "*/*"))
                 }) { Text(stringResource(R.string.continue_label)) }
             },
             dismissButton = { TextButton(onClick = { confirmImport = false }) { Text(stringResource(R.string.cancel)) } }

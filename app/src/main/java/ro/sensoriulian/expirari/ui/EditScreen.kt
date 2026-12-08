@@ -2,6 +2,32 @@
 
 package ro.sensoriulian.expirari.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.AddAPhoto
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
+import ro.sensoriulian.expirari.data.PhotoStore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -96,11 +122,45 @@ fun EditScreen(vm: MainViewModel, docId: Long, scannedDateMillis: Long?, onBack:
     var hour by rememberSaveable { mutableIntStateOf(Prefs.defaultHour(ctx)) }
     var minute by rememberSaveable { mutableIntStateOf(Prefs.defaultMinute(ctx)) }
 
+    var owner by rememberSaveable { mutableStateOf("") }
+    var costText by rememberSaveable { mutableStateOf("") }
+    var photoFront by rememberSaveable { mutableStateOf<String?>(null) }
+    var photoBack by rememberSaveable { mutableStateOf<String?>(null) }
+    val owners by vm.owners.collectAsStateWithLifecycle()
+    val locale = LocalConfiguration.current.locales[0]
+
     var showIssuePicker by remember { mutableStateOf(false) }
     var showExpiryPicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     var showDelete by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+
+    // --- Poze document (doar local, în aplicație) ---
+    val scope = rememberCoroutineScope()
+    var photoTarget by rememberSaveable { mutableStateOf("front") }
+    var captureUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var chooseSource by remember { mutableStateOf(false) }
+    var viewPhoto by remember { mutableStateOf<String?>(null) }
+    fun setPhoto(target: String, name: String) {
+        if (target == "back") photoBack = name else photoFront = name
+    }
+    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val u = captureUri
+        val t = photoTarget
+        if (ok && u != null) scope.launch { PhotoStore.importFrom(ctx, Uri.parse(u))?.let { setPhoto(t, it) } }
+    }
+    fun launchCamera() {
+        val u = PhotoStore.newCaptureUri(ctx)
+        captureUri = u.toString()
+        takePicture.launch(u)
+    }
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) launchCamera()
+    }
+    val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val t = photoTarget
+        if (uri != null) scope.launch { PhotoStore.importFrom(ctx, uri)?.let { setPhoto(t, it) } }
+    }
 
     LaunchedEffect(docId) {
         if (!isNew) {
@@ -118,6 +178,10 @@ fun EditScreen(vm: MainViewModel, docId: Long, scannedDateMillis: Long?, onBack:
                 repeat = d.repeatIntervalDays
                 hour = d.notifyHour
                 minute = d.notifyMinute
+                owner = d.owner
+                costText = d.cost?.let { java.text.NumberFormat.getNumberInstance(locale).apply { isGroupingUsed = false; maximumFractionDigits = 2 }.format(it) } ?: ""
+                photoFront = d.photoFront
+                photoBack = d.photoBack
                 initialized = true
             }
         }
@@ -147,18 +211,22 @@ fun EditScreen(vm: MainViewModel, docId: Long, scannedDateMillis: Long?, onBack:
             leadWeeksBefore = lead,
             repeatIntervalDays = repeat,
             notifyHour = hour,
-            notifyMinute = minute
+            notifyMinute = minute,
+            owner = owner.trim(),
+            cost = parseMoney(costText),
+            photoFront = photoFront,
+            photoBack = photoBack
         )
         vm.save(doc) { onBack() }
     }
 
     Scaffold(
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 windowInsets = WindowInsets(0, 0, 0, 0),
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = { Text(stringResource(if (isNew) R.string.new_document else R.string.edit_document)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -187,7 +255,7 @@ fun EditScreen(vm: MainViewModel, docId: Long, scannedDateMillis: Long?, onBack:
             // Șabloane rapide
             if (isNew) {
                 SectionTitle(stringResource(R.string.templates))
-                DocumentCategory.entries.filter { it != DocumentCategory.ALTELE }.forEach { cat ->
+                DocumentCategory.entries.filter { Templates.byCategory(it).isNotEmpty() }.forEach { cat ->
                     Text(stringResource(categoryLabel(cat)), style = MaterialTheme.typography.labelLarge, color = AppColors.TextDim)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Templates.byCategory(cat).forEach { t ->
@@ -234,6 +302,27 @@ fun EditScreen(vm: MainViewModel, docId: Long, scannedDateMillis: Long?, onBack:
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters)
             )
+            OutlinedTextField(
+                value = owner,
+                onValueChange = { owner = it },
+                label = { Text(stringResource(R.string.field_owner)) },
+                leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+            )
+            val suggestions = owners.filter { !it.equals(owner.trim(), true) }
+            if (suggestions.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    suggestions.forEach { o ->
+                        AssistChip(
+                            onClick = { owner = o },
+                            label = { Text(o) },
+                            colors = AssistChipDefaults.assistChipColors(containerColor = AppColors.Surface, labelColor = AppColors.Text)
+                        )
+                    }
+                }
+            }
 
             Text(stringResource(R.string.category), style = MaterialTheme.typography.labelLarge, color = AppColors.TextDim)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -357,6 +446,37 @@ fun EditScreen(vm: MainViewModel, docId: Long, scannedDateMillis: Long?, onBack:
                 )
             }
 
+            SectionTitle(stringResource(R.string.cost_section))
+            OutlinedTextField(
+                value = costText,
+                onValueChange = { costText = it.filter { ch -> ch.isDigit() || ch == ',' || ch == '.' } },
+                label = { Text(stringResource(R.string.field_cost)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+            )
+
+            SectionTitle(stringResource(R.string.photos))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PhotoSlot(
+                    label = stringResource(R.string.photo_front),
+                    name = photoFront,
+                    modifier = Modifier.weight(1f),
+                    onAdd = { photoTarget = "front"; chooseSource = true },
+                    onView = { viewPhoto = photoFront },
+                    onRemove = { photoFront = null }
+                )
+                PhotoSlot(
+                    label = stringResource(R.string.photo_back),
+                    name = photoBack,
+                    modifier = Modifier.weight(1f),
+                    onAdd = { photoTarget = "back"; chooseSource = true },
+                    onView = { viewPhoto = photoBack },
+                    onRemove = { photoBack = null }
+                )
+            }
+            Text(stringResource(R.string.photos_private), style = MaterialTheme.typography.bodySmall, color = AppColors.TextDim)
+
             SectionTitle(stringResource(R.string.notes))
             OutlinedTextField(
                 value = notes,
@@ -415,6 +535,46 @@ fun EditScreen(vm: MainViewModel, docId: Long, scannedDateMillis: Long?, onBack:
             }
         )
     }
+    if (chooseSource) {
+        AlertDialog(
+            onDismissRequest = { chooseSource = false },
+            title = { Text(stringResource(R.string.photo_add)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    chooseSource = false
+                    if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        launchCamera()
+                    } else {
+                        cameraPermission.launch(Manifest.permission.CAMERA)
+                    }
+                }) { Text(stringResource(R.string.photo_camera)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    chooseSource = false
+                    pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }) { Text(stringResource(R.string.photo_gallery)) }
+            }
+        )
+    }
+    viewPhoto?.let { n ->
+        Dialog(
+            onDismissRequest = { viewPhoto = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            var big by remember(n) { mutableStateOf<ImageBitmap?>(null) }
+            LaunchedEffect(n) { big = PhotoStore.load(ctx, n, 2048)?.asImageBitmap() }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .clickable { viewPhoto = null },
+                contentAlignment = Alignment.Center
+            ) {
+                big?.let { Image(it, contentDescription = null, modifier = Modifier.fillMaxWidth(), contentScale = ContentScale.Fit) }
+            }
+        }
+    }
     if (showDelete) {
         AlertDialog(
             onDismissRequest = { showDelete = false },
@@ -461,6 +621,51 @@ fun PickerRow(
         if (onClear != null) {
             IconButton(onClick = onClear) {
                 Icon(Icons.Filled.Close, contentDescription = null, tint = AppColors.TextDim)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhotoSlot(
+    label: String,
+    name: String?,
+    modifier: Modifier,
+    onAdd: () -> Unit,
+    onView: () -> Unit,
+    onRemove: () -> Unit
+) {
+    val ctx = LocalContext.current
+    var bmp by remember(name) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(name) { bmp = name?.let { PhotoStore.load(ctx, it, 640)?.asImageBitmap() } }
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        modifier = modifier
+            .aspectRatio(1.586f)
+            .clip(shape)
+            .background(AppColors.Surface)
+            .border(1.dp, AppColors.Outline, shape)
+            .clickable { if (name == null) onAdd() else onView() },
+        contentAlignment = Alignment.Center
+    ) {
+        val b = bmp
+        if (name != null && b != null) {
+            Image(b, contentDescription = label, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            IconButton(onClick = onRemove, modifier = Modifier.align(Alignment.TopEnd)) {
+                Icon(
+                    Icons.Filled.Close,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier
+                        .background(Color.Black.copy(alpha = 0.55f), CircleShape)
+                        .padding(2.dp)
+                )
+            }
+        } else {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(Icons.Filled.AddAPhoto, contentDescription = null, tint = AppColors.Cyan)
+                Spacer(Modifier.height(4.dp))
+                Text(label, style = MaterialTheme.typography.bodySmall, color = AppColors.TextDim)
             }
         }
     }

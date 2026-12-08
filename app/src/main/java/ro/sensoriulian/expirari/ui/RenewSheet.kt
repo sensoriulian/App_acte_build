@@ -20,6 +20,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,9 +42,10 @@ import ro.sensoriulian.expirari.util.Dates
 import java.time.LocalDate
 
 @Composable
-fun RenewSheet(doc: DocumentEntity, onDismiss: () -> Unit, onConfirm: (LocalDate) -> Unit) {
+fun RenewSheet(doc: DocumentEntity, onDismiss: () -> Unit, onConfirm: (LocalDate, Double?) -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showPicker by remember { mutableStateOf(false) }
+    var costText by remember { mutableStateOf("") }
     val oldExpiry = Dates.toLocalDate(doc.expiryDateMillis)
     val today = Dates.today()
     // Dacă reînnoiești înainte de expirare, noul termen curge de la vechea dată (ex. RCA).
@@ -81,10 +85,18 @@ fun RenewSheet(doc: DocumentEntity, onDismiss: () -> Unit, onConfirm: (LocalDate
                 style = MaterialTheme.typography.bodySmall,
                 color = AppColors.TextDim
             )
+            OutlinedTextField(
+                value = costText,
+                onValueChange = { costText = it.filter { ch -> ch.isDigit() || ch == ',' || ch == '.' } },
+                label = { Text(stringResource(R.string.renew_cost)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+            )
             Spacer(Modifier.height(4.dp))
             options.forEach { (months, label) ->
                 val newDate = base.plusMonths(months.toLong())
-                RenewOption(stringResource(label), Dates.format(newDate)) { onConfirm(newDate) }
+                RenewOption(stringResource(label), Dates.format(newDate)) { onConfirm(newDate, parseMoney(costText)) }
             }
             RenewOption(stringResource(R.string.pick_date), null) { showPicker = true }
             Text(
@@ -102,7 +114,7 @@ fun RenewSheet(doc: DocumentEntity, onDismiss: () -> Unit, onConfirm: (LocalDate
             onDismiss = { showPicker = false },
             onPick = {
                 showPicker = false
-                onConfirm(it)
+                onConfirm(it, parseMoney(costText))
             }
         )
     }

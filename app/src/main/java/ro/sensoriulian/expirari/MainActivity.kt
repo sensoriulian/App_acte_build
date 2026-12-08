@@ -34,6 +34,7 @@ import ro.sensoriulian.expirari.ui.theme.ExpirariTheme
 class MainActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_RENEW_ID = "renew_id"
+        const val EXTRA_OPEN_SETTINGS = "open_settings"
         private const val KEY_UNLOCKED = "unlocked"
         private const val RELOCK_AFTER_MS = 30_000L
     }
@@ -98,6 +99,10 @@ class MainActivity : AppCompatActivity() {
         if (id > 0L) {
             vm.renewRequest.value = id
             intent?.removeExtra(EXTRA_RENEW_ID)
+        }
+        if (intent?.getBooleanExtra(EXTRA_OPEN_SETTINGS, false) == true) {
+            vm.openSettings.value = true
+            intent?.removeExtra(EXTRA_OPEN_SETTINGS)
         }
     }
 

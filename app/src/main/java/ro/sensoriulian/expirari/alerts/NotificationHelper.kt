@@ -72,6 +72,14 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val snooze = Intent(context, AlarmReceiver::class.java)
+            .setAction(AlertScheduler.ACTION_SNOOZE)
+            .putExtra(AlertScheduler.EXTRA_ID, doc.id)
+        val snoozePi = PendingIntent.getBroadcast(
+            context, 200_000 + doc.id.toInt(), snooze,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val color = when {
             days <= 14 -> 0xFFEF4444.toInt()
             days <= 45 -> 0xFFF59E0B.toInt()
@@ -90,8 +98,33 @@ object NotificationHelper {
             .setAutoCancel(true)
             .setContentIntent(openPi)
             .addAction(0, lc.getString(R.string.renewed), renewPi)
+            .addAction(0, lc.getString(R.string.snooze_tomorrow), snoozePi)
             .build()
         NotificationManagerCompat.from(context).notify(doc.id.toInt(), notification)
+    }
+
+    @SuppressLint("MissingPermission")
+    fun showBackupReminder(context: Context) {
+        if (!canPost(context)) return
+        val lc = LocaleHelper.localized(context)
+        val open = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(MainActivity.EXTRA_OPEN_SETTINGS, true)
+        }
+        val pi = PendingIntent.getActivity(
+            context, 777_777, open,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val n = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_notify)
+            .setContentTitle(lc.getString(R.string.backup_reminder_title))
+            .setContentText(lc.getString(R.string.backup_reminder_text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(lc.getString(R.string.backup_reminder_text)))
+            .setColor(0xFF22D3EE.toInt())
+            .setAutoCancel(true)
+            .setContentIntent(pi)
+            .build()
+        NotificationManagerCompat.from(context).notify(777_777, n)
     }
 
     fun cancel(context: Context, id: Long) {

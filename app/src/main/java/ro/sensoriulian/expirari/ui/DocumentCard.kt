@@ -119,9 +119,10 @@ fun DocumentCard(doc: DocumentEntity, onClick: () -> Unit, onRenew: () -> Unit) 
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (doc.subtitle.isNotBlank()) {
+                    val sub = listOf(doc.subtitle, doc.owner).filter { it.isNotBlank() }.joinToString(" • ")
+                    if (sub.isNotBlank()) {
                         Text(
-                            doc.subtitle,
+                            sub,
                             style = MaterialTheme.typography.bodySmall,
                             color = AppColors.TextDim,
                             maxLines = 1,

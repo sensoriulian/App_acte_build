@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +44,7 @@ import ro.sensoriulian.expirari.util.Dates
 @Composable
 fun HistoryScreen(vm: MainViewModel) {
     val docs by vm.archived.collectAsStateWithLifecycle()
+    val locale = LocalConfiguration.current.locales[0]
     var toDelete by remember { mutableStateOf<DocumentEntity?>(null) }
 
     LazyColumn(
@@ -88,7 +90,7 @@ fun HistoryScreen(vm: MainViewModel) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        doc.title + if (doc.subtitle.isNotBlank()) " • ${doc.subtitle}" else "",
+                        listOf(doc.title, doc.subtitle, doc.owner).filter { it.isNotBlank() }.joinToString(" • "),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -97,6 +99,13 @@ fun HistoryScreen(vm: MainViewModel) {
                         style = MaterialTheme.typography.bodySmall,
                         color = AppColors.TextDim
                     )
+                    doc.cost?.let {
+                        Text(
+                            stringResource(R.string.cost_paid, formatMoney(it, locale)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AppColors.TextDim
+                        )
+                    }
                     doc.renewedAtMillis?.let {
                         Text(
                             stringResource(R.string.history_renewed_at, Dates.format(it)),

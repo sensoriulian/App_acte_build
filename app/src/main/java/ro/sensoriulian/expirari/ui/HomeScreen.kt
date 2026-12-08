@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -64,6 +65,8 @@ fun HomeScreen(
     val all by vm.active.collectAsStateWithLifecycle()
     val filter by vm.filter.collectAsStateWithLifecycle()
     val query by vm.query.collectAsStateWithLifecycle()
+    val owners by vm.owners.collectAsStateWithLifecycle()
+    val ownerFilter by vm.ownerFilter.collectAsStateWithLifecycle()
     val renewReq by vm.renewRequest.collectAsStateWithLifecycle()
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var renewDoc by remember { mutableStateOf<DocumentEntity?>(null) }
@@ -156,6 +159,7 @@ fun HomeScreen(
                     DocumentCategory.AUTO to R.string.cat_auto,
                     DocumentCategory.ACTE to R.string.cat_acte,
                     DocumentCategory.CARDURI to R.string.cat_carduri,
+                    DocumentCategory.CASA to R.string.cat_casa,
                     DocumentCategory.ALTELE to R.string.cat_altele
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -172,6 +176,43 @@ fun HomeScreen(
                                 labelColor = AppColors.Text
                             )
                         )
+                    }
+                }
+            }
+            if (owners.isNotEmpty()) {
+                item {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            FilterChip(
+                                selected = ownerFilter == null,
+                                onClick = { vm.ownerFilter.value = null },
+                                label = { Text(stringResource(R.string.owner_all)) },
+                                leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                                shape = RoundedCornerShape(50),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = AppColors.SurfaceHighest,
+                                    selectedLabelColor = AppColors.Cyan,
+                                    selectedLeadingIconColor = AppColors.Cyan,
+                                    containerColor = Color.Transparent,
+                                    labelColor = AppColors.TextDim,
+                                    iconColor = AppColors.TextDim
+                                )
+                            )
+                        }
+                        items(owners) { o ->
+                            FilterChip(
+                                selected = ownerFilter.equals(o, true),
+                                onClick = { vm.ownerFilter.value = if (ownerFilter.equals(o, true)) null else o },
+                                label = { Text(o) },
+                                shape = RoundedCornerShape(50),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = AppColors.SurfaceHighest,
+                                    selectedLabelColor = AppColors.Cyan,
+                                    containerColor = Color.Transparent,
+                                    labelColor = AppColors.TextDim
+                                )
+                            )
+                        }
                     }
                 }
             }
@@ -193,8 +234,8 @@ fun HomeScreen(
         RenewSheet(
             doc = d,
             onDismiss = { renewDoc = null },
-            onConfirm = { date ->
-                vm.renew(d, date)
+            onConfirm = { date, cost ->
+                vm.renew(d, date, cost)
                 renewDoc = null
             }
         )

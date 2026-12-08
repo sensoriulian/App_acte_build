@@ -22,7 +22,9 @@ import java.time.ZoneId
  */
 object AlertScheduler {
     const val ACTION_ALERT = "ro.sensoriulian.expirari.ACTION_ALERT"
+    const val ACTION_SNOOZE = "ro.sensoriulian.expirari.ACTION_SNOOZE"
     const val EXTRA_ID = "doc_id"
+    private const val SNOOZE_OFFSET = 300_000
     private const val DAY_MS = 24L * 60 * 60 * 1000
 
     fun occurrences(doc: DocumentEntity, zone: ZoneId = ZoneId.systemDefault()): List<Long> {
@@ -68,15 +70,36 @@ object AlertScheduler {
     fun cancel(context: Context, id: Long) {
         val am = context.getSystemService(AlarmManager::class.java) ?: return
         am.cancel(pendingIntent(context, id))
+        am.cancel(pendingIntent(context, id, SNOOZE_OFFSET))
     }
 
-    private fun pendingIntent(context: Context, id: Long): PendingIntent {
+    /** „Amintește-mi mâine”: o alarmă separată mâine la ora notificării documentului. */
+    fun snooze(context: Context, doc: DocumentEntity) {
+        val zone = ZoneId.systemDefault()
+        val time = LocalTime.of(doc.notifyHour.coerceIn(0, 23), doc.notifyMinute.coerceIn(0, 59))
+        var at = LocalDate.now(zone).plusDays(1).atTime(time).atZone(zone).toInstant().toEpochMilli()
+        val minAt = System.currentTimeMillis() + 3 * 3600 * 1000L
+        if (at < minAt) at = minAt
+        val am = context.getSystemService(AlarmManager::class.java) ?: return
+        val pi = pendingIntent(context, doc.id, SNOOZE_OFFSET)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            } else {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            }
+        } catch (e: SecurityException) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        }
+    }
+
+    private fun pendingIntent(context: Context, id: Long, offset: Int = 0): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java)
             .setAction(ACTION_ALERT)
             .putExtra(EXTRA_ID, id)
         return PendingIntent.getBroadcast(
             context,
-            id.toInt(),
+            id.toInt() + offset,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )

@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -63,9 +64,9 @@ import ro.sensoriulian.expirari.data.Prefs
 import ro.sensoriulian.expirari.ocr.ScanScreen
 import ro.sensoriulian.expirari.ui.theme.AppColors
 
-private data class Tab(val route: String, val label: Int, val icon: ImageVector, val iconOutlined: ImageVector)
+internal data class Tab(val route: String, val label: Int, val icon: ImageVector, val iconOutlined: ImageVector)
 
-private val tabs = listOf(
+internal val tabs = listOf(
     Tab("home", R.string.tab_home, Icons.Filled.Home, Icons.Outlined.OHome),
     Tab("categories", R.string.tab_categories, Icons.Filled.GridView, Icons.Outlined.OGridView),
     Tab("history", R.string.tab_history, Icons.Filled.History, Icons.Outlined.OHistory),
@@ -88,6 +89,14 @@ fun AppRoot(vm: MainViewModel) {
     val showBar = tabs.any { it.route == route }
 
     NotificationPermissionRequest()
+
+    val openSettings by vm.openSettings.collectAsStateWithLifecycle()
+    LaunchedEffect(openSettings) {
+        if (openSettings) {
+            nav.goTab("settings")
+            vm.openSettings.value = false
+        }
+    }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -188,7 +197,7 @@ fun LockScreen(onUnlock: () -> Unit) {
 }
 
 @Composable
-private fun BottomBar(route: String?, onSelect: (String) -> Unit) {
+internal fun BottomBar(route: String?, onSelect: (String) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

@@ -24,4 +24,25 @@ object Prefs {
 
     fun notificationPermissionAsked(c: Context): Boolean = sp(c).getBoolean("notif_asked", false)
     fun setNotificationPermissionAsked(c: Context) = sp(c).edit().putBoolean("notif_asked", true).apply()
+
+    /** Folder (SAF tree URI) pentru backup automat săptămânal; null = dezactivat. */
+    fun autoBackupUri(c: Context): String? = sp(c).getString("auto_backup_uri", null)
+    fun setAutoBackupUri(c: Context, value: String?) = sp(c).edit().putString("auto_backup_uri", value).apply()
+
+    /** Momentul ultimului backup (manual sau automat). La prima citire pornește de acum. */
+    fun lastBackup(c: Context): Long {
+        val v = sp(c).getLong("last_backup", 0L)
+        if (v == 0L) {
+            val now = System.currentTimeMillis()
+            sp(c).edit().putLong("last_backup", now).putBoolean("never_backed_up", true).apply()
+            return now
+        }
+        return v
+    }
+    fun neverBackedUp(c: Context): Boolean = sp(c).getBoolean("never_backed_up", true)
+    fun setLastBackup(c: Context, time: Long) =
+        sp(c).edit().putLong("last_backup", time).putBoolean("never_backed_up", false).apply()
+
+    fun lastBackupReminder(c: Context): Long = sp(c).getLong("last_backup_reminder", 0L)
+    fun setLastBackupReminder(c: Context, time: Long) = sp(c).edit().putLong("last_backup_reminder", time).apply()
 }

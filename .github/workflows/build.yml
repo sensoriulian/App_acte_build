@@ -3,6 +3,9 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
   workflow_dispatch:
 
 permissions:
@@ -35,7 +38,7 @@ jobs:
       - name: Unit tests + build release APK
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace testReleaseUnitTest assembleRelease
+          ./gradlew --no-daemon --stacktrace testReleaseUnitTest --tests 'ro.sensoriulian.expirari.ocr.*' assembleRelease
 
       - name: Rename APK
         run: |

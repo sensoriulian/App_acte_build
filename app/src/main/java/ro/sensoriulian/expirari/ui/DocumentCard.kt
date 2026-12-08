@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -59,7 +60,8 @@ fun DocumentCard(doc: DocumentEntity, onClick: () -> Unit, onRenew: () -> Unit) 
     val color = urgency.color
     val shape = RoundedCornerShape(22.dp)
 
-    var target by remember { mutableFloatStateOf(0f) }
+    val inspection = LocalInspectionMode.current
+    var target by remember { mutableFloatStateOf(if (inspection) doc.remainingFraction() else 0f) }
     LaunchedEffect(doc.expiryDateMillis, doc.issueDateMillis) { target = doc.remainingFraction() }
     val progress by animateFloatAsState(target, tween(900), label = "progress")
 

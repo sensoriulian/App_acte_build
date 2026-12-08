@@ -44,6 +44,11 @@ import ro.sensoriulian.expirari.util.Dates
 @Composable
 fun HistoryScreen(vm: MainViewModel) {
     val docs by vm.archived.collectAsStateWithLifecycle()
+    HistoryContent(docs) { vm.delete(it) }
+}
+
+@Composable
+internal fun HistoryContent(docs: List<DocumentEntity>, onDelete: (DocumentEntity) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     var toDelete by remember { mutableStateOf<DocumentEntity?>(null) }
 
@@ -128,7 +133,7 @@ fun HistoryScreen(vm: MainViewModel) {
             text = { Text(stringResource(R.string.delete_history_text, d.title)) },
             confirmButton = {
                 TextButton(onClick = {
-                    vm.delete(d)
+                    onDelete(d)
                     toDelete = null
                 }) { Text(stringResource(R.string.delete), color = AppColors.Red) }
             },

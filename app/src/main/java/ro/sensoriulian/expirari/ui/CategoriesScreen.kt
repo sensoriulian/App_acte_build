@@ -43,6 +43,11 @@ import ro.sensoriulian.expirari.ui.theme.AppColors
 fun CategoriesScreen(vm: MainViewModel, onOpen: (DocumentCategory) -> Unit) {
     val docs by vm.active.collectAsStateWithLifecycle()
     val archived by vm.archived.collectAsStateWithLifecycle()
+    CategoriesContent(docs, archived, onOpen)
+}
+
+@Composable
+internal fun CategoriesContent(docs: List<DocumentEntity>, archived: List<DocumentEntity>, onOpen: (DocumentCategory) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
 
     LazyColumn(

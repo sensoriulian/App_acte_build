@@ -1,0 +1,28 @@
+name: Release notes
+
+# Copiază docs/releases/<tag>.md în descrierea release-ului cu același tag.
+# Nu compilează nimic și nu modifică fișierele APK.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update release descriptions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in docs/releases/v*.md; do
+            tag=$(basename "$f" .md)
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release edit "$tag" --notes-file "$f"
+              echo "Updated $tag"
+            else
+              echo "Skip $tag (no release)"
+            fi
+          done

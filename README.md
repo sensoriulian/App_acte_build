@@ -4,7 +4,7 @@
 
 Fără cont, fără server, fără reclame. Datele rămân în telefon.
 
-[⬇️ Descarcă ultima versiune (APK)](../../releases/latest)
+[⬇️ Descarcă ultima versiune (APK)](../../releases/latest) · [📝 Ce e nou în fiecare versiune](CHANGELOG.md)
 
 <p align="center">
   <img src="docs/screenshots/home_1_acasa.png" width="230" alt="Ecranul principal" />

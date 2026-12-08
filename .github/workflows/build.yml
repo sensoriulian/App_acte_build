@@ -56,8 +56,6 @@ jobs:
         with:
           tag_name: v${{ env.VERSION }}
           name: Expirări v${{ env.VERSION }}
-          body: |
-            APK generat automat din commit ${{ github.sha }}.
-            Descarcă fișierul .apk de mai jos și instalează-l pe telefon.
+          body_path: docs/RELEASE_NOTES.md
           files: Expirari-v*.apk
           make_latest: true

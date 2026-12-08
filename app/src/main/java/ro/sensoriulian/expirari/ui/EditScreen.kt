@@ -222,6 +222,7 @@ fun EditScreen(vm: MainViewModel, docId: Long, scannedDateMillis: Long?, onBack:
 
     Scaffold(
         containerColor = Color.Transparent,
+        contentColor = AppColors.Text,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(

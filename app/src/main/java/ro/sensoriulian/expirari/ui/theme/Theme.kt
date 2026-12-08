@@ -1,9 +1,11 @@
 package ro.sensoriulian.expirari.ui.theme
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
 object AppColors {
@@ -51,5 +53,8 @@ private val scheme = darkColorScheme(
 
 @Composable
 fun ExpirariTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = scheme, typography = Typography(), content = content)
+    MaterialTheme(colorScheme = scheme, typography = Typography()) {
+        // Fundalul e gradient (transparent pentru Scaffold), așa că textul implicit trebuie să fie deschis.
+        CompositionLocalProvider(LocalContentColor provides AppColors.Text, content = content)
+    }
 }

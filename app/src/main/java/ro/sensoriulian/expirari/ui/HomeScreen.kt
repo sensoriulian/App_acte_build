@@ -83,6 +83,7 @@ fun HomeScreen(
 
     Scaffold(
         containerColor = Color.Transparent,
+        contentColor = AppColors.Text,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             Column(

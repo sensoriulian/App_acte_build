@@ -60,10 +60,7 @@ fun DocumentCard(doc: DocumentEntity, onClick: () -> Unit, onRenew: () -> Unit) 
     val color = urgency.color
     val shape = RoundedCornerShape(22.dp)
 
-    val inspection = LocalInspectionMode.current
-    var target by remember { mutableFloatStateOf(if (inspection) doc.remainingFraction() else 0f) }
-    LaunchedEffect(doc.expiryDateMillis, doc.issueDateMillis) { target = doc.remainingFraction() }
-    val progress by animateFloatAsState(target, tween(900), label = "progress")
+    val progress by animateFloatAsState(doc.remainingFraction(), tween(900), label = "progress")
 
     Box(
         modifier = Modifier

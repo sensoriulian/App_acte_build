@@ -100,6 +100,7 @@ fun AppRoot(vm: MainViewModel) {
 
     Scaffold(
         containerColor = Color.Transparent,
+        contentColor = AppColors.Text,
         bottomBar = {
             if (showBar) {
                 BottomBar(route) { nav.goTab(it) }

@@ -3,6 +3,7 @@ package ro.sensoriulian.expirari
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -90,7 +91,7 @@ class ScreenshotTest {
     )
 
     @Composable
-    private fun Background(content: @Composable () -> Unit) {
+    private fun Background(content: @Composable BoxScope.() -> Unit) {
         Box(
             Modifier
                 .fillMaxSize()

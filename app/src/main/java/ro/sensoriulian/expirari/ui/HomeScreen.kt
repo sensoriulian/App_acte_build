@@ -40,6 +40,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -75,7 +79,7 @@ fun HomeScreen(
     val urgentCount = all.count { it.daysLeft() <= 14 }
 
     Scaffold(
-        containerColor = AppColors.Bg,
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             Column(
@@ -90,10 +94,13 @@ fun HomeScreen(
                 ) { Icon(Icons.Filled.CameraAlt, contentDescription = stringResource(R.string.scan)) }
                 FloatingActionButton(
                     onClick = onAdd,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .shadow(20.dp, CircleShape, ambientColor = AppColors.Cyan, spotColor = AppColors.Cyan),
                     shape = CircleShape,
                     containerColor = AppColors.Cyan,
                     contentColor = AppColors.OnCyan
-                ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add)) }
+                ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add), modifier = Modifier.size(30.dp)) }
             }
         }
     ) { padding ->
@@ -109,7 +116,7 @@ fun HomeScreen(
                     Column(Modifier.weight(1f)) {
                         Text(
                             stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.headlineMedium,
+                            fontSize = 32.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(

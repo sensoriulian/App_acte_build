@@ -153,12 +153,12 @@ fun EditScreen(vm: MainViewModel, docId: Long, scannedDateMillis: Long?, onBack:
     }
 
     Scaffold(
-        containerColor = AppColors.Bg,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 windowInsets = WindowInsets(0, 0, 0, 0),
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = AppColors.Bg),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 title = { Text(stringResource(if (isNew) R.string.new_document else R.string.edit_document)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

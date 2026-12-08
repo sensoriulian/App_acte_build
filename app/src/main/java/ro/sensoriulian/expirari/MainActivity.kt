@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.core.content.ContextCompat
 import ro.sensoriulian.expirari.data.Prefs
 import ro.sensoriulian.expirari.ui.AppRoot
@@ -55,7 +56,7 @@ class MainActivity : AppCompatActivity() {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(AppColors.Bg)
+                        .background(Brush.verticalGradient(listOf(AppColors.BgTop, AppColors.BgBottom)))
                 ) {
                     if (locked) {
                         Box(Modifier.safeDrawingPadding()) { LockScreen(onUnlock = ::authenticate) }

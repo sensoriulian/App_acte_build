@@ -12,6 +12,15 @@ import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.PermIdentity
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Toll
+import androidx.compose.material.icons.outlined.AccountBox as OAccountBox
+import androidx.compose.material.icons.outlined.Build as OBuild
+import androidx.compose.material.icons.outlined.CreditCard as OCreditCard
+import androidx.compose.material.icons.outlined.Description as ODescription
+import androidx.compose.material.icons.outlined.DirectionsCar as ODirectionsCar
+import androidx.compose.material.icons.outlined.Flight as OFlight
+import androidx.compose.material.icons.outlined.LocalHospital as OLocalHospital
+import androidx.compose.material.icons.outlined.PermIdentity as OPermIdentity
+import androidx.compose.material.icons.outlined.Toll as OToll
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import ro.sensoriulian.expirari.R
@@ -20,6 +29,8 @@ import ro.sensoriulian.expirari.data.DocumentEntity
 import ro.sensoriulian.expirari.ui.theme.AppColors
 import ro.sensoriulian.expirari.util.Dates
 import java.time.Period
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 enum class Urgency(val color: Color, val labelRes: Int) {
     EXPIRED(AppColors.Red, R.string.status_expired),
@@ -59,9 +70,7 @@ fun remainingLabel(res: Resources, doc: DocumentEntity): String {
         days == 0L -> res.getString(R.string.expires_today)
         days <= 14 -> q(res, R.plurals.days, days.toInt())
         days <= 45 -> {
-            val w = (days / 7).toInt()
-            val d = (days % 7).toInt()
-            if (d == 0) q(res, R.plurals.weeks, w) else q(res, R.plurals.weeks, w) + " " + q(res, R.plurals.days, d)
+            q(res, R.plurals.weeks, (days / 7).toInt())
         }
         else -> {
             val p = Period.between(Dates.today(), Dates.toLocalDate(doc.expiryDateMillis))
@@ -107,4 +116,29 @@ fun subtitleHint(c: DocumentCategory): Int = when (c) {
     DocumentCategory.ACTE -> R.string.hint_holder
     DocumentCategory.CARDURI -> R.string.hint_card
     DocumentCategory.ALTELE -> R.string.hint_details
+}
+
+fun docIconOutlined(templateKey: String, category: DocumentCategory): ImageVector = when (templateKey) {
+    "rca", "casco" -> Icons.Outlined.ODirectionsCar
+    "itp" -> Icons.Outlined.OBuild
+    "rovinieta" -> Icons.Outlined.OToll
+    "trusa" -> Icons.Outlined.OLocalHospital
+    "ci" -> Icons.Outlined.OAccountBox
+    "permis" -> Icons.Outlined.OPermIdentity
+    "pasaport" -> Icons.Outlined.OFlight
+    "card" -> Icons.Outlined.OCreditCard
+    else -> when (category) {
+        DocumentCategory.AUTO -> Icons.Outlined.ODirectionsCar
+        DocumentCategory.ACTE -> Icons.Outlined.OAccountBox
+        DocumentCategory.CARDURI -> Icons.Outlined.OCreditCard
+        DocumentCategory.ALTELE -> Icons.Outlined.ODescription
+    }
+}
+
+/** „15 Dec 2026” în limba aplicației (fără punctul din abrevierile românești). */
+fun formatShortDate(millis: Long, locale: Locale): String {
+    val raw = Dates.toLocalDate(millis).format(DateTimeFormatter.ofPattern("d MMM yyyy", locale))
+    return raw.replace(".", "").split(" ").joinToString(" ") { part ->
+        part.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+    }
 }

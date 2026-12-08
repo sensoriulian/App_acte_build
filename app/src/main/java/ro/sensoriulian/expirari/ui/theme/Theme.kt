@@ -19,6 +19,9 @@ object AppColors {
     val Text = Color(0xFFE6EAF2)
     val TextDim = Color(0xFF8B95A8)
     val Outline = Color(0xFF2A3447)
+    val NavBg = Color(0xFF0E1422)
+    val BgTop = Color(0xFF172033)
+    val BgBottom = Color(0xFF0A0E17)
 }
 
 private val scheme = darkColorScheme(

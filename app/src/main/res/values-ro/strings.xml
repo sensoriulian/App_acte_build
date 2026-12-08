@@ -22,6 +22,7 @@
     <string name="status_soon">În curând</string>
     <string name="status_safe">Sigur</string>
     <string name="expires_on">Expiră pe %1$s</string>
+    <string name="expires_label">Expiră pe:</string>
     <string name="expires_today">Expiră azi</string>
     <string name="expired_since">Expirat de %1$s</string>
 
